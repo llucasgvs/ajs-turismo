@@ -1337,8 +1337,8 @@ function BookingDetailModal({ booking, trip, onClose, onConfirm, onEdit, onCance
                     {(booking.desconto_pix || 0) <= 0
                       ? "Desconto"
                       : Math.abs((booking.desconto_pix || 0) - booking.discount_amount) < 0.01
-                        ? "Desconto (PIX da Black)"
-                        : `Desconto (R$ ${fmtBRL(booking.desconto_pix || 0)} do PIX da Black)`}
+                        ? "Desconto (PIX promocional)"
+                        : `Desconto (R$ ${fmtBRL(booking.desconto_pix || 0)} do PIX promocional)`}
                   </span>
                   <span>− R$ {fmtBRL(booking.discount_amount)}</span>
                 </div>

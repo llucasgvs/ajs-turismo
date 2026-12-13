@@ -1565,7 +1565,7 @@ export default function TripDetailClient({ trip, semDatas = false, relacionadas,
                               <span className="font-black text-navy-700">R$ {fmtBRL(sidebarPixTotal)}</span>
                             </div>
                             <div className="flex items-center justify-between text-emerald-600 font-semibold">
-                              <span>Economia no PIX (Black)</span>
+                              <span>Economia no PIX</span>
                               <span>− R$ {fmtBRL(sidebarCheioTotal - sidebarPixTotal)}</span>
                             </div>
                             <div className="flex items-center justify-between text-xs text-gray-400">
@@ -1598,7 +1598,7 @@ export default function TripDetailClient({ trip, semDatas = false, relacionadas,
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-emerald-600 font-semibold">
-                              <span>Economia no PIX (Black)</span>
+                              <span>Economia no PIX</span>
                               <span>− R$ {fmtBRL(sidebarCheioTotal - sidebarPixTotal)}</span>
                             </div>
                             <div className="flex items-center justify-between text-xs text-gray-400">

@@ -1,6 +1,7 @@
 "use client";
 
-/* Super Black AJS 10 anos (27 a 29/11/2026): faixa, selos e preço no PIX.
+/* Campanhas de PIX e parcelas: Super Black AJS 10 anos (27 a 29/11/2026) e
+ * Fim de Ano AJS (5% no PIX, 20 a 31/12/2026). Faixa, selos e preço no PIX.
  *
  * O site NÃO tem a data escrita aqui. Ele pergunta ao servidor
  * (/promocoes/black/publico) se a Black está valendo, e o servidor responde
@@ -17,7 +18,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export type BlackAgora = {
   ligada: boolean;
+  /** Nome da campanha que vale agora ("Super Black AJS 10 anos", "Fim de Ano AJS"). */
   nome: string;
+  /** Palavra do selo dos cartões ("BLACK", "FIM DE ANO"). */
+  selo?: string;
+  /** Faixa com relógio regressivo (PIX de um dia só, como a sexta da Black). */
+  contagem?: boolean;
   pix_hoje: boolean;
   pix_percentual: number;
   parcelas_minimo: number;

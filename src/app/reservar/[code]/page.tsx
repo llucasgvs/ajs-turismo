@@ -1115,7 +1115,7 @@ function ReservationCard({ booking, trip, code, onUpdate, editable, method, inst
             <div className="border-t border-gray-100 pt-3">
               {pixBlack && (
                 <div className="flex justify-between text-sm text-emerald-600 font-semibold mb-1">
-                  <span>Economia no PIX (Black)</span>
+                  <span>Economia no PIX</span>
                   <span className="whitespace-nowrap">R$ {fmtBRL(booking.final_amount - valorNoPix(booking, pixAcabou))}</span>
                 </div>
               )}
@@ -1341,7 +1341,7 @@ function StepPayment({ booking, active, code, method, setMethod, installments, s
   const pixAcabou = usePixAcabou();
   const black = useBlack();
   // Só o horário, sem contador correndo: quem está pagando não precisa de pressa na tela.
-  const ateQuando = black?.pix_hoje
+  const ateQuando = black?.pix_hoje && black.contagem !== false
     ? new Date(black.pix_termina_em).getTime() - 60_000
     : null;
   const ateTexto = ateQuando != null
@@ -1357,7 +1357,7 @@ function StepPayment({ booking, active, code, method, setMethod, installments, s
                 PIX custa R$ 1,89 fixo, cartão custa percentual. Quem quer parcelar
                 continua indo ao WhatsApp. */}
             {(!booking.trip_whatsapp_only || booking.trip_allow_pix) && (
-              <MethodRadio icon={<QrCode size={18} />} label="PIX" hint={valorNoPix(booking, pixAcabou) < booking.final_amount ? `R$ ${fmtBRL(valorNoPix(booking, pixAcabou))} ${ateTexto ? `· 10% OFF até ${ateTexto} de hoje` : "com 10% OFF"}` : "Aprovação na hora"} selected={method === "pix"} onClick={() => setMethod("pix")} />
+              <MethodRadio icon={<QrCode size={18} />} label="PIX" hint={valorNoPix(booking, pixAcabou) < booking.final_amount ? `R$ ${fmtBRL(valorNoPix(booking, pixAcabou))} ${ateTexto ? `· ${black?.pix_percentual ?? 10}% OFF até ${ateTexto} de hoje` : `com ${black?.pix_percentual ?? 10}% OFF`}` : "Aprovação na hora"} selected={method === "pix"} onClick={() => setMethod("pix")} />
             )}
             {!booking.trip_whatsapp_only && (
               <MethodRadio icon={<CreditCard size={18} />} label="Cartão de crédito" hint={(() => {

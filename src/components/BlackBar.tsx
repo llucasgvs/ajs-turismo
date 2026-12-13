@@ -1,6 +1,6 @@
 "use client";
 
-/* Faixa da Super Black no topo do site. Só existe enquanto o servidor disser
+/* Faixa da campanha (Super Black, Fim de Ano) no topo do site. Só existe enquanto o servidor disser
  * que a Black está valendo (ver src/lib/black.ts): fora disso, nada aparece e
  * o menu fica exatamente como sempre. Azul-marinho e dourado da AJS. */
 
@@ -63,11 +63,19 @@ export default function BlackBar({ semLink, medir }: { semLink?: boolean; medir?
   }, [medir, b]);
   const faltam = useFaltam(b?.pix_hoje ? b.pix_termina_em : null);
   if (!b) return null;
-  const contando = b.pix_hoje && faltam != null && faltam > 0;
+  const contando = b.pix_hoje && b.contagem !== false && faltam != null && faltam > 0;
+  // Campanha longa de PIX (Fim de Ano): sem relógio, com o último dia escrito.
+  const pixLongo = b.pix_hoje && b.contagem === false;
+  const ultimoDia = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })
+    .format(Date.parse(b.pix_termina_em) - 60_000);
   const urgente = contando && faltam! < 60 * 60 * 1000;
   // Sexta é "Black Friday"; sábado e domingo já não são sexta, então a faixa
   // volta ao nome da campanha (pedido do dono em 28/11).
-  const marca = contando ? (
+  const marca = pixLongo ? (
+    <span className="font-display font-black tracking-wider text-gold-400 uppercase whitespace-nowrap">
+      {b.nome.replace(/ AJS$/, "")} <span className="text-white/90">AJS</span>
+    </span>
+  ) : contando ? (
     <span className="font-display font-black tracking-wider text-gold-400 uppercase whitespace-nowrap">
       Black Friday<span className="hidden lg:inline text-white/80 font-bold normal-case tracking-normal"> AJS</span>
     </span>
@@ -76,7 +84,20 @@ export default function BlackBar({ semLink, medir }: { semLink?: boolean; medir?
       Super Black <span className="text-white/90">AJS</span>
     </span>
   );
-  const conteudo = contando ? (
+  const conteudo = pixLongo ? (
+    <span className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+      <span className="flex items-center gap-2 whitespace-nowrap">
+        {marca}
+        <span className="text-gold-500/60">·</span>
+        <span className="font-black uppercase tracking-wide text-white">
+          <span className="text-gold-400">{b.pix_percentual}% OFF</span> no PIX
+        </span>
+      </span>
+      <span className="whitespace-nowrap text-white/90 font-semibold uppercase tracking-wide">
+        <span className="hidden sm:inline text-gold-500/60 mr-2">·</span>em todas as viagens · até {ultimoDia}
+      </span>
+    </span>
+  ) : contando ? (
     <span className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5">
       <span className="flex items-center gap-2 whitespace-nowrap">
         {marca}
@@ -120,7 +141,7 @@ export function SeloBlack(props: Parameters<typeof seloDaBlack>[1] & { pequeno?:
   if (!texto) return null;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full bg-navy-900 text-gold-400 border border-gold-500/50 font-bold shadow-sm ${props.pequeno ? "text-[11px] px-2.5 py-1" : "text-xs px-3 py-1"}`}>
-      <span className="font-black tracking-wide">BLACK</span>
+      <span className="font-black tracking-wide">{b?.selo || "BLACK"}</span>
       <span className="text-white/90">{texto}</span>
     </span>
   );
@@ -135,11 +156,11 @@ export function PixDaBlack({ templateId, preco, precoDe, compacto }: {
   const v = pixDaBlack(b, preco, precoDe);
   if (v == null) return null;
   if (compacto) {
-    return <p className="text-[11px] font-bold text-navy-800">No PIX hoje: R$ {fmtBRL(v)} <span className="text-gold-600">(Black)</span></p>;
+    return <p className="text-[11px] font-bold text-navy-800">{b.contagem === false ? "No PIX" : "No PIX hoje"}: R$ {fmtBRL(v)} <span className="text-gold-600">({b.contagem === false ? b.nome : "Black"})</span></p>;
   }
   return (
     <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-navy-900 px-3 py-2">
-      <span className="text-[11px] font-black tracking-wide text-gold-400">BLACK · {b.pix_percentual}% NO PIX HOJE</span>
+      <span className="text-[11px] font-black tracking-wide text-gold-400">{b.selo || "BLACK"} · {b.pix_percentual}% NO PIX{b.contagem === false ? "" : " HOJE"}</span>
       <span className="text-sm font-black text-white">R$ {fmtBRL(v)}</span>
     </div>
   );
@@ -170,7 +191,7 @@ export function PrecoNoPix({ templateId, preco, precoDe, tamanho = "xl", aPartir
       <p className={`font-display font-black ${tam} text-navy-700 leading-tight`}>
         R$ {fmtBRL(v)}
         <span className="ml-1.5 align-middle inline-block rounded-full bg-navy-900 text-gold-400 text-[10px] font-black tracking-wide px-2 py-0.5">
-          NO PIX HOJE
+          {b.contagem === false ? "NO PIX" : "NO PIX HOJE"}
         </span>
       </p>
     </div>
