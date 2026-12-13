@@ -758,7 +758,12 @@ type VendaBlack = {
   codigo: string; viagem: string; pessoas: number; meio: string; parcelas: number;
   desconto_pix: number; parcelado_pela_black: boolean; valor: number; pago_em: string;
 };
+type FimDeAno = {
+  nome: string; situacao: Situacao; inicio: string; fim: string; percentual: number;
+  vendas_pix: number; desconto_pix_total: number;
+};
 type Black = {
+  fim_de_ano?: FimDeAno;
   nome: string; situacao: Situacao; inicio: string; fim: string;
   regras: RegraBlack[]; roteiros: RoteiroBlack[]; vendas: VendaBlack[];
   resumo: { vendas: number; receita: number; pix_com_desconto: number; desconto_pix_total: number; parcelado_pela_black: number };
@@ -773,23 +778,68 @@ function quandoBRT(iso: string, fim = false): string {
 
 const faixa = ([a, b]: [number, number]) => (a === b ? `${a}x` : `${a}x a ${b}x`);
 
+/** Fim de Ano AJS: 5% no PIX em todas as viagens. Só acompanhar, como a Black. */
+function CartaoFimDeAno({ f }: { f: FimDeAno }) {
+  const sit = SITUACAO[f.situacao];
+  return (
+    <section className="mb-3 rounded-2xl bg-navy-900 text-white px-5 py-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-display font-black text-lg">{f.nome}</p>
+        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${sit.cls}`}>{sit.txt}</span>
+        <span className="text-xs text-white/60">evento especial · {quandoBRT(f.inicio)} até {quandoBRT(f.fim, true)}</span>
+      </div>
+      <p className="text-sm text-white/85 mt-1.5">
+        <b className="text-gold-400">{f.percentual}% no PIX</b> em todas as viagens do site, sobre o preço cheio e sem somar com outra promoção.
+        Opcionais e combo não entram. Liga e desliga sozinho.
+      </p>
+      {f.situacao !== "agendada" && (
+        <p className="text-xs text-white/70 mt-2">
+          {f.vendas_pix} {f.vendas_pix === 1 ? "venda" : "vendas"} no PIX com desconto · R$ {fmtBRL(f.desconto_pix_total)} de desconto dado
+        </p>
+      )}
+    </section>
+  );
+}
+
 function PainelBlack() {
   const [d, setD] = useState<Black | null>(null);
   const [aba, setAba] = useState<"" | "roteiros" | "vendas">("");
+  const [aberta, setAberta] = useState(false);
   useEffect(() => {
     apiFetch("/promocoes/black").then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => setD(null));
   }, []);
   if (!d) return null;
+  const fimDeAno = d.fim_de_ano && d.fim_de_ano.situacao !== "encerrada" ? <CartaoFimDeAno f={d.fim_de_ano} /> : null;
+  // Black que já acabou vira uma linha: o histórico continua a um clique.
+  if (d.situacao === "encerrada" && !aberta) {
+    return (
+      <>
+        {fimDeAno}
+        <button onClick={() => setAberta(true)}
+          className="mb-6 w-full flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-left text-sm hover:bg-gray-50 transition-colors">
+          <span className="font-bold text-navy-800">{d.nome}</span>
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${SITUACAO[d.situacao].cls}`}>{SITUACAO[d.situacao].txt}</span>
+          <span className="text-xs text-gray-500">{d.resumo.vendas} vendas · R$ {fmtBRL(d.resumo.receita)}</span>
+          <span className="ml-auto text-xs font-bold text-navy-600">Ver detalhes</span>
+        </button>
+      </>
+    );
+  }
   const sit = SITUACAO[d.situacao];
   const sobem = d.roteiros.filter((r) => r.parcelas_black[1] > r.parcelas_hoje[1]).length;
   const semCartao = d.roteiros.filter((r) => !r.cartao_no_site && !r.fora_da_black);
   const fora = d.roteiros.filter((r) => r.fora_da_black);
   return (
+    <>
+    {fimDeAno}
     <section className="mb-6 rounded-2xl bg-navy-900 text-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-display font-black text-lg">{d.nome}</p>
         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${sit.cls}`}>{sit.txt}</span>
         <span className="text-xs text-white/60">evento especial · {quandoBRT(d.inicio)} até {quandoBRT(d.fim, true)}</span>
+        {d.situacao === "encerrada" && (
+          <button onClick={() => setAberta(false)} className="ml-auto text-xs font-bold text-white/70 hover:text-white">Recolher</button>
+        )}
       </div>
       <p className="text-xs text-white/60 mt-1">Regras fixas deste evento. Liga e desliga sozinha; aqui é só para acompanhar.</p>
 
@@ -896,5 +946,6 @@ function PainelBlack() {
         </div>
       )}
     </section>
+    </>
   );
 }
